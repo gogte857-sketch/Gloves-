@@ -27,7 +27,7 @@
   document.body.append(ide);
   const love = document.createElement("div");
   love.id = "love";
-  love.textContent = "Кисе от муси ♥";
+  love.textContent = "i love u my kitty";
   document.body.append(love);
   dispatchEvent(new Event("resize"));
 
