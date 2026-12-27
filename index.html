@@ -17,6 +17,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#040203;color:#bebebe;
 <div id="hud">diamondart.dev
 <span id="stat">загрузка…</span></div>
 <button id="again">Повторить</button>
-<script src="app.js"></script>
+<script>onerror=m=>{document.getElementById("stat").textContent="Ошибка: "+m}</script>
+<script src="app.js?v=2" onerror="onerror('app.js не загрузился')"></script>
 </body>
 </html>

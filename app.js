@@ -247,10 +247,30 @@ function resize() {
   gl.viewport(0, 0, cv.width, cv.height);
 }
 
+async function download(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(url + ": HTTP " + res.status);
+  const reader = res.body.getReader(), parts = [];
+  let got = 0;
+  for (;;) {
+    const {done, value} = await reader.read();
+    if (done) break;
+    parts.push(value); got += value.length;
+    $("stat").textContent = `загрузка: ${Math.round(got / 1024)} КБ`;
+  }
+  return new Blob(parts);
+}
+async function load() {
+  if (!window.DecompressionStream) return (await download("scene.bin")).arrayBuffer();
+  let blob = await download("scene.bin.gz");
+  const magic = new Uint8Array(await blob.slice(0, 2).arrayBuffer());
+  if (magic[0] === 31 && magic[1] === 139) blob = await new Response(blob.stream().pipeThrough(new DecompressionStream("gzip"))).blob();
+  return blob.arrayBuffer();
+}
+
 async function main() {
-  const res = await fetch("scene.bin");
-  if (!res.ok || !gl) throw new Error("scene.bin / WebGL");
-  const buf = await res.arrayBuffer(), len = new DataView(buf).getUint32(0, true);
+  if (!gl) throw new Error("нет WebGL");
+  const buf = await load(), len = new DataView(buf).getUint32(0, true);
   M = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, len)));
   F = new Float32Array(buf, 4 + len);
   W = M.cols; H = M.rows; N = W * H;
